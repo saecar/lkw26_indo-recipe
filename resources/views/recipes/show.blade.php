@@ -6,17 +6,17 @@
 <!-- Recipe Header -->
 <div class="page-header">
     <div class="container">
-        <span class="category-badge mb-2 d-inline-block">{{ $recipe->category->name }}</span>
+        <span class="category-badge mb-2 d-inline-block">{{ $recipe->category?->name }}</span>
         <h1 class="display-4 fw-bold mb-3">{{ $recipe->title }}</h1>
         <div class="d-flex align-items-center text-white-50">
             <span class="me-4">
-                <i class="fas fa-user"></i> {{ $recipe->user->name }}
+                <i class="fas fa-user"></i> {{ $recipe->user?->name }}
             </span>
             <span class="me-4">
-                <i class="fas fa-clock"></i> {{ $recipe->created_at->format('d M Y') }}
+                <i class="fas fa-clock"></i> {{ $recipe->created_at?->format('d M Y') }}
             </span>
             <span>
-                <i class="fas fa-comment"></i> {{ $recipe->comments->count() }} Komentar
+                <i class="fas fa-comment"></i> {{ $recipe->comments?->count() }} Komentar
             </span>
         </div>
     </div>
@@ -40,10 +40,10 @@
             @auth
                 @if(Auth::id() == $recipe->user_id)
                     <div class="mb-4">
-                        <a href="{{ route('recipes.edit', $recipe->slug) }}" class="btn btn-warning">
+                        <a href="{{ route('recipes.edit', $recipe->slug ?? $recipe->id) }}" class="btn btn-warning">
                             <i class="fas fa-edit"></i> Edit Resep
                         </a>
-                        <form action="{{ route('recipes.destroy', $recipe->slug) }}" 
+                        <form action="{{ route('recipes.destroy', $recipe->slug ?? $recipe->id) }}" 
                               method="POST" 
                               class="d-inline"
                               onsubmit="return confirm('Yakin ingin menghapus resep ini?')">
@@ -99,13 +99,13 @@
             <div class="card mb-4">
                 <div class="card-header bg-info text-white">
                     <h4 class="mb-0">
-                        <i class="fas fa-comments"></i> Komentar ({{ $recipe->comments->count() }})
+                        <i class="fas fa-comments"></i> Komentar ({{ $recipe->comments ? $recipe->comments->count() : 0 }})
                     </h4>
                 </div>
                 <div class="card-body">
                     <!-- Comment Form (Only for logged in users) -->
                     @auth
-                        <form action="{{ route('recipes.comments.store', $recipe->slug) }}" method="POST" class="mb-4">
+                        <form action="{{ route('recipes.comments.store', $recipe->id) }}" method="POST" class="mb-4">
                             @csrf
                             <div class="mb-3">
                                 <label for="comment" class="form-label fw-bold">Tulis Komentar</label>
@@ -132,7 +132,7 @@
 
                     <!-- Comments List -->
                     <hr>
-                    @forelse($recipe->comments()->latest()->get() as $comment)
+                    @forelse($recipe->comments()->get() as $comment)
                         <div class="comment-item mb-3 pb-3 border-bottom">
                             <div class="d-flex justify-content-between align-items-start">
                                 <div class="flex-grow-1">

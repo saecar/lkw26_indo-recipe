@@ -71,16 +71,16 @@
                         
                         <div class="card-body">
                             <span class="category-badge mb-2 d-inline-block">
-                                {{ $recipe->category->name }}
+                                {{ $recipe->category?->name }}
                             </span>
                             <h5 class="card-title fw-bold">{{ $recipe->title }}</h5>
                             <p class="card-text text-muted small">
-                                <i class="fas fa-user"></i> {{ $recipe->user->name }}
+                                <i class="fas fa-user"></i> {{ $recipe->user?->name }}
                             </p>
                             <p class="card-text text-muted small">
-                                <i class="fas fa-clock"></i> {{ $recipe->created_at->diffForHumans() }}
+                                <i class="fas fa-clock"></i> {{ $recipe->created_at?->diffForHumans() }}
                             </p>
-                            <a href="{{ route('recipes.show', $recipe->slug) }}" class="btn btn-primary btn-sm">
+                            <a href="{{ route('recipes.show', $recipe->slug ?? $recipe->id) }}" class="btn btn-primary btn-sm">
                                 <i class="fas fa-eye"></i> Lihat Resep
                             </a>
                         </div>

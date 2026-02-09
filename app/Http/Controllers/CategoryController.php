@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class CategoryController extends Controller
 {
@@ -12,7 +13,8 @@ class CategoryController extends Controller
      */
     public function index()
     {
-        $categories = Category::all();
+        $categories = Category::paginate(10);
+        // $categories = Category::withCount('recipes')->get();
         return view('categories.index', compact('categories'));
     }
 
@@ -21,10 +23,7 @@ class CategoryController extends Controller
      */
     public function create()
     {
-// Ganti baris 24 di CategoryController.php menjadi:
-        $latestRecipes = \App\Models\Recipe::orderBy('id', 'desc')->take(6)->get();
-        $categories = \App\Models\Category::all();
-        return view('categories.create', compact('categories'));
+        return view('categories.create');
     }
 
     /**
@@ -32,25 +31,35 @@ class CategoryController extends Controller
      */
     public function store(Request $request)
     {
+        // $validated = $request->validate([
+        //     'name' => 'required|string|max:255|unique:categories',
+        //     'slug' => 'nullable|string|max:255|unique:categories'
+        // ]);
+
+        // // Auto-generate slug jika tidak diisi
+        // if (empty($validated['slug'])) {
+        //     $validated['slug'] = Str::slug($validated['name']);
+        // }
+
+        // Category::create($validated);
         $request->validate([
-            'name' => 'required|string',
-            'slug' => 'required|max:100'
+            'name'=>'required|unique:categories']);
+        category::create([
+            'name'=>$request->name,
+            'slug'=>Str::slug($request->name)
         ]);
 
-        Category::create([
-            'name'=> $request -> name,
-            'slug' => $request -> slug
-        ]);
-
-        return redirect()->route('categories.index')->with('success', 'kategori berhasil di buat :D');
+        return redirect()->route('categories.index')
+            ->with('success', 'Kategori berhasil ditambahkan!');
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(Category $category)
+    public function show($slug)
     {
-        //
+        $category = Category::where('slug', $slug)->with('recipes.user')->firstOrFail();
+        return view('categories.show', compact('category'));
     }
 
     /**
@@ -58,7 +67,7 @@ class CategoryController extends Controller
      */
     public function edit(Category $category)
     {
-        //
+        return view('categories.edit', compact('category'));
     }
 
     /**
@@ -66,7 +75,20 @@ class CategoryController extends Controller
      */
     public function update(Request $request, Category $category)
     {
-        //
+        $validated = $request->validate([
+            'name' => 'required|string|max:255|unique:categories,name,' . $category->id,
+            'slug' => 'nullable|string|max:255|unique:categories,slug,' . $category->id
+        ]);
+
+        // Auto-generate slug jika tidak diisi
+        if (empty($validated['slug'])) {
+            $validated['slug'] = Str::slug($request->name);
+        }
+
+        $category->update($validated);
+
+        return redirect()->route('categories.index')
+            ->with('success', 'Kategori berhasil diperbarui!');
     }
 
     /**
@@ -74,6 +96,9 @@ class CategoryController extends Controller
      */
     public function destroy(Category $category)
     {
-        //
+        $category->delete();
+
+        return redirect()->route('categories.index')
+            ->with('success', 'Kategori berhasil dihapus!');
     }
 }

@@ -52,7 +52,8 @@
                     @if($recipe->thumbnail)
                         <img src="{{ asset('storage/' . $recipe->thumbnail) }}" 
                              class="card-img-top" 
-                             alt="{{ $recipe->title }}">
+                             alt="{{ $recipe->title }}"
+                             style="height: 200px; object-fit: cover;">
                     @else
                         <div style="height: 200px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center;">
                             <i class="fas fa-utensils fa-4x text-white"></i>
@@ -61,26 +62,26 @@
                     
                     <div class="card-body">
                         <span class="category-badge mb-2 d-inline-block">
-                            {{ $recipe->category->name }}
+                            {{ $recipe->category?->name ?? 'Tanpa Kategori' }}
                         </span>
                         <h5 class="card-title fw-bold">{{ $recipe->title }}</h5>
                         <p class="card-text text-muted small mb-2">
-                            <i class="fas fa-user"></i> {{ $recipe->user->name }}
+                            <i class="fas fa-user"></i> {{ $recipe->user?->name ?? 'Unknown' }}
                         </p>
                         <p class="card-text text-muted small mb-3">
-                            <i class="fas fa-clock"></i> {{ $recipe->created_at->diffForHumans() }}
+                            <i class="fas fa-clock"></i> {{ $recipe->created_at ? $recipe->created_at->diffForHumans() : 'Baru saja' }}
                             <span class="ms-2">
                                 <i class="fas fa-comment"></i> {{ $recipe->comments_count ?? 0 }} Komentar
                             </span>
                         </p>
                         
                         <div class="d-flex gap-2">
-                            <a href="{{ route('recipes.show', $recipe->slug) }}" class="btn btn-primary btn-sm flex-grow-1">
+                            <a href="{{ route('recipes.show', $recipe->slug ?? $recipe->id) }}" class="btn btn-primary btn-sm flex-grow-1">
                                 <i class="fas fa-eye"></i> Lihat Resep
                             </a>
                             @auth
                                 @if(Auth::id() == $recipe->user_id)
-                                    <a href="{{ route('recipes.edit', $recipe->slug) }}" class="btn btn-warning btn-sm">
+                                    <a href="{{ route('recipes.edit', $recipe->slug ?? $recipe->id) }}" class="btn btn-warning btn-sm">
                                         <i class="fas fa-edit"></i>
                                     </a>
                                 @endif
